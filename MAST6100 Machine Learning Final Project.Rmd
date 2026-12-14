@@ -19,4 +19,51 @@ I will be using a sum function to look for any missing values or fields in the d
 #summing all incomplete values in the data set
 sum(is.na(originaldata))
 ```
+Next, I will be looking for any large gaps or outliers in the quantitative data related to information that is available BEFORE the media's release. The reason for this is because I aim to PREDICT whether or not a piece of media will land in the Top 10, meaning that retrospective data is not relevant at this stage. The aim of this test is to show that the data is representative of all possible integers, making it more applicable for prediction later. The fields that I will be testing are "runtime_min", "num_seasons", "star_power", "budget_musd", and "marketing_musd".
+```{r}
+#puts all values under "runtime_min" in order from smallest to largest
+gaptest1<-originaldata[order(originaldata$runtime_min), ]
+#calculates the gaps between each value in the ordered data
+gaps1<-diff(gaptest1$runtime_min)
+#looks for any gaps that are greater than 10 minutes
+which(gaps1 > 10)
+```
+```{r}
+#puts all values under "num_seasons" in order from smallest to largest
+gaptest2<-originaldata[order(originaldata$num_seasons), ]
+#calculates the gaps between each value in the ordered data
+gaps2<-diff(gaptest2$num_seasons)
+#looks for any gaps that are greater than 1 season
+which(gaps2 > 1)
+```
+```{r}
+#puts all values under "star_power" in order from smallest to largest
+gaptest3<-originaldata[order(originaldata$star_power), ]
+#calculates the gaps between each value in the ordered data
+gaps3<-diff(gaptest3$star_power)
+#looks for any gaps that are greater than 5 seasons
+which(gaps3 > 1)
+```
+```{r}
+#puts all values under "budget_musd" in order from smallest to largest
+gaptest4<-originaldata[order(originaldata$budget_musd), ]
+#calculates the gaps between each value in the ordered data
+gaps4<-diff(gaptest4$budget_musd)
+#looks for any gaps that are greater than 5 million USD
+which(gaps4 > 5)
+#prints the IDs, titles, budgets, and the corresponding gaps of the flagged media
+gaptest4$gap <- c(NA, gaps4)
+print(gaptest4[which(gaptest4$gap > 5), c("title_id", "title", "budget_musd", "gap")])
+```
+```{r}
+#puts all values under "marketing_musd" in order from smallest to largest
+gaptest5<-originaldata[order(originaldata$marketing_musd), ]
+#calculates the gaps between each value in the ordered data
+gaps5<-diff(gaptest5$marketing_musd)
+#looks for any gaps that are greater than 5 million USD
+which(gaps5 > 5)
+#prints the IDs, titles, marketing budgets, and the corresponding gaps of the flagged media
+gaptest5$gap <- c(NA, gaps5)
+print(gaptest5[which(gaptest5$gap > 5), c("title_id", "title", "marketing_musd", "gap")])
+```
 
