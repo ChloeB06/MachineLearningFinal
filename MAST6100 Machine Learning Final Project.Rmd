@@ -4,3 +4,12 @@ author: "Chloe Bennett"
 date: "2026-12-14"
 output: github_document
 ---
+R version 4.5.2
+
+Preparing to input and read the data. Data is in the form of a CSV file so using the library readr.
+```{r}
+library(readr)
+originaldata<-read_csv("data set/streaming_show_hits.csv")
+head(originaldata)
+```
+
