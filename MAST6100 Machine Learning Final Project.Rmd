@@ -13,3 +13,10 @@ originaldata<-read_csv("data set/streaming_show_hits.csv")
 head(originaldata)
 ```
 
+DATA CHECKING:
+I will be using a sum function to look for any missing values or fields in the data set. If the function returns a zero, then the data set is complete with no values missing.
+```{r}
+#summing all incomplete values in the data set
+sum(is.na(originaldata))
+```
+
