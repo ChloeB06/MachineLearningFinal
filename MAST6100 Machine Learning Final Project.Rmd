@@ -1,0 +1,6 @@
+---
+title: "MAST6100 Machine Learning Final Project"
+author: "Chloe Bennett"
+date: "2026-12-14"
+output: github_document
+---
