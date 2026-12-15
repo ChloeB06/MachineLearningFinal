@@ -159,3 +159,115 @@ results$significant <- ifelse(results$pvalue < 0.05, "Yes", "No")
 print(results)
 ```
 From this Chi-Squared test, we can see that of the 9 categorical variables, only 4 are statistically significant in terms of association with the result of Top 10 status. Going forward, these will be the only categorical variables tested when considering any kind of effect on whether or not a piece of Netflix media will reach the Top 10.
+
+Based on the Chi-Squared test above, I will be calculating the proportions of each categorical variable based on whether or not they ranked in the Top 10. This will be done to understand which ways the significance leans, especially for binary variables such as "is_franchise", "is_original", and "based_on_book".
+```{r}
+#creating proportions of top 10 media based on whether or not they franchises
+prop10_fran1<-(sum(originaldata$top10_hit[originaldata$is_franchise==1],
+na.rm=TRUE)/sum(originaldata$is_franchise==1))
+prop10_fran0<-(sum(originaldata$top10_hit[originaldata$is_franchise==0],
+na.rm=TRUE)/sum(originaldata$is_franchise==0))
+
+#creating proportions of top 10 media based on whether or not they are Netflix original productions
+prop10_orig1<-(sum(originaldata$top10_hit[originaldata$is_original==1],
+na.rm=TRUE)/sum(originaldata$is_original==1))
+prop10_orig0<-(sum(originaldata$top10_hit[originaldata$is_original==0],
+na.rm=TRUE)/sum(originaldata$is_original==0))
+
+#creating proportions of top 10 media based on release month
+prop10_m1<-(sum(originaldata$top10_hit[originaldata$release_month=="1"],
+na.rm=TRUE)/sum(originaldata$release_month=="1"))
+prop10_m2<-(sum(originaldata$top10_hit[originaldata$release_month=="2"],
+na.rm=TRUE)/sum(originaldata$release_month=="2"))
+prop10_m3<-(sum(originaldata$top10_hit[originaldata$release_month=="3"],
+na.rm=TRUE)/sum(originaldata$release_month=="3"))
+prop10_m4<-(sum(originaldata$top10_hit[originaldata$release_month=="4"],
+na.rm=TRUE)/sum(originaldata$release_month=="4"))
+prop10_m5<-(sum(originaldata$top10_hit[originaldata$release_month=="5"],
+na.rm=TRUE)/sum(originaldata$release_month=="5"))
+prop10_m6<-(sum(originaldata$top10_hit[originaldata$release_month=="6"],
+na.rm=TRUE)/sum(originaldata$release_month=="6"))
+prop10_m7<-(sum(originaldata$top10_hit[originaldata$release_month=="7"],
+na.rm=TRUE)/sum(originaldata$release_month=="7"))
+prop10_m8<-(sum(originaldata$top10_hit[originaldata$release_month=="8"],
+na.rm=TRUE)/sum(originaldata$release_month=="8"))
+prop10_m9<-(sum(originaldata$top10_hit[originaldata$release_month=="9"],
+na.rm=TRUE)/sum(originaldata$release_month=="9"))
+prop10_m10<-(sum(originaldata$top10_hit[originaldata$release_month=="10"],
+na.rm=TRUE)/sum(originaldata$release_month=="10"))
+prop10_m11<-(sum(originaldata$top10_hit[originaldata$release_month=="11"],
+na.rm=TRUE)/sum(originaldata$release_month=="11"))
+prop10_m12<-(sum(originaldata$top10_hit[originaldata$release_month=="12"],
+na.rm=TRUE)/sum(originaldata$release_month=="12"))
+
+#creating proportions of top 10 media based on whether or not the media is based on a book
+prop10_book1<-(sum(originaldata$top10_hit[originaldata$based_on_book==1],
+na.rm=TRUE)/sum(originaldata$based_on_book==1))
+prop10_book0<-(sum(originaldata$top10_hit[originaldata$based_on_book==0],
+na.rm=TRUE)/sum(originaldata$based_on_book==0))
+
+#bar graph comparing the proportion of top 10 media based on whether or not it is a franchise
+prevbars<-barplot(
+c(prop10_fran1, prop10_fran0),
+names.arg=c("IS Part of Franchise", "NOT Part of Franchise"),
+col=c("blue", "red"),
+main="Proportion of Top 10 Media based on Franchise Status",
+xlab="Franchise Status",
+ylab="Proportion that Placed in Top 10",
+ylim=c(0, 1))
+text(
+x=prevbars,
+y=c(prop10_fran1, prop10_fran0),
+labels=(round(c(prop10_fran1, prop10_fran0),4)),
+pos=3)
+
+#bar graph comparing the proportion of top 10 media based on whether or not the media is a Netflix original
+prevbars<-barplot(
+c(prop10_orig1, prop10_orig0),
+names.arg=c("IS Netflix Orginial", "NOT Netflix Original"),
+col=c("blue", "red"),
+main="Proportion of Top 10 Media based on Original Status",
+xlab="Original Status",
+ylab="Proportion that Placed in Top 10",
+ylim=c(0, 1))
+text(
+x=prevbars,
+y=c(prop10_orig1, prop10_orig0),
+labels=(round(c(prop10_orig1, prop10_orig0),4)),
+pos=3)
+
+#bar graph comparing the proportion of top 10 media based on release month
+prevbars<-barplot(
+c(prop10_m1, prop10_m2, prop10_m3, prop10_m4, prop10_m5, prop10_m6, prop10_m7, prop10_m8, prop10_m9, prop10_m10, prop10_m11, prop10_m12),
+names.arg=c("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+col=c("blue", "green", "red", "yellow", "pink", "purple", "orange", "lightblue", "coral", "aquamarine", "cyan", "deeppink"),
+main="Proportion of Top 10 Media based Release Month",
+xlab="Release Month",
+ylab="Proportion that Placed in Top 10",
+ylim=c(0, 1))
+text(
+x=prevbars,
+y=c(prop10_m1, prop10_m2, prop10_m3, prop10_m4, prop10_m5, prop10_m6, prop10_m7, prop10_m8, prop10_m9, prop10_m10, prop10_m11, prop10_m12),
+labels=(round(c(prop10_m1, prop10_m2, prop10_m3, prop10_m4, prop10_m5, prop10_m6, prop10_m7, prop10_m8, prop10_m9, prop10_m10, prop10_m11, prop10_m12),4)),
+pos=3)
+
+#bar graph comparing the proportion of top 10 media based on whether or not the media is based on a book
+prevbars<-barplot(
+c(prop10_book1, prop10_book0),
+names.arg=c("IS Based on a Book", "NOT Based on a Book"),
+col=c("blue", "red"),
+main="Proportion of Top 10 Media based on Book Status",
+xlab="Book Status",
+ylab="Proportion that Placed in Top 10",
+ylim=c(0, 1))
+text(
+x=prevbars,
+y=c(prop10_book1, prop10_book0),
+labels=(round(c(prop10_book1, prop10_book0),4)),
+pos=3)
+```
+Graph 1 (Franchise): From these proportions, we can see that from this data set, a piece of Netflix media that IS a part of a franchise is more likely to end up in the Top 10 compared to those that are not. This may be due to some franchises having large followings, making the media more anticipated by that group. While this doesn't prove any kind of causation, the relationship will be noted and tested on later in the model stage.
+Graph 2 (Original): Here, we can see a Netflix original piece of media is more likely to be in the Top 10 compared to one that is made by an independent studio and put onto Netflix. This may be because of Netflix's large budgets, or due to the fact that they can deliberately push their own media into the suggestion algorithm. Regardless, the difference isn't dramatic, but it is significant.
+Graph 3 (Months): These proportions are quite significant as there are 4 months that have zero Top 10 hits in this data set. Whereas, the proportional peaks in December and July actually line up with breaks in the school and work calendars. Releasing a piece of media when people are home from their responsibilities may help in raising immediate viewership and aid in Top 10 status. On the other hand, months like August and September are very dominated by the return to the school year for American and European students, thus making young people less available to watch new media. An increase in proportions in the months of April, October, and December may also be due to seasonal media being released surrounding holidays like Easter, Halloween, and Christmas.
+Graph 4 (Books): I find this field particularly interesting because basing a piece of media off of a book can give it a built-in fan base. This is shown in these proportions are media based on a book is shown to make it into the Top 10 more, however, the difference is not particularly large.
+To reiterate, none of the above is to be perceived as causation or fact, it is merely a comment on patterns seen in the data and possible inference for why those patterns may exist.
