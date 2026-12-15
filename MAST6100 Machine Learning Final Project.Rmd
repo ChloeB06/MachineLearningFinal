@@ -92,3 +92,38 @@ hist(originaldata$marketing_musd,
   col="blue")
 ```
 Due to the nature of both variables revolving around spending habits, we expect these variables to be positively skewed (as shown above). This is because of smaller production studios having lower budgets to spend, but still being able to publicize their media on Netflix. Because of this, there is no need to exclude these values since they align with general industry patterns. Higher production and marketing budgets should not be excluded to make the data more representative of media and production companies with more disposable income to spend on the project. Therefore, there will be no exclusions, and the original data set can be used for testing.
+
+EXPLORATORY DATA ANALYSIS (EDA):
+MY first EDA selection is to create box plots of the relevant numerical factors and how they relate to whether or not the piece of media ended up in the Top 10. This will be particularly useful since it breaks down each factor individually and offers a visual representation of the effects of these factors. Production and Marketing Budgets were not included in this step due to their large positive skew making it difficult to effectively show the distributions in boxplot form.
+```{r}
+boxplot(originaldata$star_power ~ originaldata$top10_hit,
+data=originaldata,
+main="Boxplot Comparing Star Power based on Top 10 Status",
+xlab="Did the Piece of Netflix Media Reach the Top 10?",
+ylab="Star Power of Media",
+names=c("No", "Yes"),
+col=c("blue", "red"))
+```
+Here, we can see quite a large increase in relative Star Power of a piece of Netflix media when comparing Top 10 Status. While both plots have the same upper and lower bounds, the means and quartiles are significantly higher for media that placed in the the Top 10 compared to those that didn't. Using this information, it can be argued that a higher Star Power in a piece of Netflix media may cause it to land in the Top 10, although this assumption will be tested later.
+```{r}
+boxplot(originaldata$runtime_min ~ originaldata$top10_hit,
+data=originaldata,
+main="Boxplot Comparing Run Time based on Top 10 Status",
+xlab="Did the Piece of Netflix Media Reach the Top 10?",
+ylab="Run Time (Minutes)",
+names=c("No", "Yes"),
+col=c("blue", "red"))
+```
+The above boxplot shows that pieces of Netflix media that did reach the Top 10 tend to have slightly lower run times than those that do not achieve the Top 10. While the difference is visible, it is quite small. Because of this, I don't think it is particularly relevant to claim that Top 10 pieces of media on Netflix consistently have lower run times than those that do not place in the Top 10.
+```{r}
+boxplot(originaldata$num_seasons ~ originaldata$top10_hit,
+data=originaldata,
+subset=(content_type=="Series"),
+main="Boxplot Comparing Number of Seasons based on Top 10 Status",
+xlab="Did the Piece of Netflix Series Reach the Top 10?",
+ylab="Number of Seasons (Series)",
+names=c("No", "Yes"),
+col=c("blue", "red"))
+```
+The above boxplot shows the distribution of the Number of Seasons in a Netflix series, I deliberately removed movies and documentaries from this plot since they would heavily sway the results towards 1 season since that is how they are denoted in the data set. Ultimately, this boxplot shows that that there is no difference between the distribution of seasons a series has, and whether or not the series became a Top 10.
+
