@@ -271,3 +271,17 @@ Graph 2 (Original): Here, we can see a Netflix original piece of media is more l
 Graph 3 (Months): These proportions are quite significant as there are 4 months that have zero Top 10 hits in this data set. Whereas, the proportional peaks in December and July actually line up with breaks in the school and work calendars. Releasing a piece of media when people are home from their responsibilities may help in raising immediate viewership and aid in Top 10 status. On the other hand, months like August and September are very dominated by the return to the school year for American and European students, thus making young people less available to watch new media. An increase in proportions in the months of April, October, and December may also be due to seasonal media being released surrounding holidays like Easter, Halloween, and Christmas.
 Graph 4 (Books): I find this field particularly interesting because basing a piece of media off of a book can give it a built-in fan base. This is shown in these proportions are media based on a book is shown to make it into the Top 10 more, however, the difference is not particularly large.
 To reiterate, none of the above is to be perceived as causation or fact, it is merely a comment on patterns seen in the data and possible inference for why those patterns may exist.
+
+As the next stage of my EDA, I will be doing a linear regression model to confirm if production and marketing budget positively or negatively effect whether or not a piece of Netflix media becomes a Top 10 hit.
+```{r}
+#making a generalized linear model that tests the relationship of Top 10 hits as production budget increases
+budgetglm<-glm(top10_hit~budget_musd, data=originaldata, family=binomial())
+summary(budgetglm)
+
+#making a generalized linear model that tests the relationship of Top 10 hits as marketing budget increases
+marketingglm<-glm(top10_hit~marketing_musd, data=originaldata, family=binomial())
+summary(marketingglm)
+```
+Production Budget GLM: This test produced a positive coefficient (0.004977) which indicates that there us a positive relationship between an increase in production budget and a piece of Netflix media being a top 10 hit. These findings are also statistically significant since the p value 0.00485 < 5%.
+Marketing Budget GLM: This test also produced a positive coefficient (0.025608), indicating a relatively strong positive relationship between an increase in marketing budget and that piece of Netflix media being a top 10 hit. These findings are once again statistically significant as the p value 0.000532 < 5%.
+When comparing the tests, we can see that, while both factors have a positive relationship with top 10 status, marketing budget has a much higher coefficient than production budget, meaning that it has more impact on the top 10 status of a piece of Netflix media.
