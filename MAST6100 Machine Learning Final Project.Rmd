@@ -120,10 +120,42 @@ boxplot(originaldata$num_seasons ~ originaldata$top10_hit,
 data=originaldata,
 subset=(content_type=="Series"),
 main="Boxplot Comparing Number of Seasons based on Top 10 Status",
-xlab="Did the Piece of Netflix Series Reach the Top 10?",
+xlab="Did the Netflix Series Reach the Top 10?",
 ylab="Number of Seasons (Series)",
 names=c("No", "Yes"),
 col=c("blue", "red"))
 ```
 The above boxplot shows the distribution of the Number of Seasons in a Netflix series, I deliberately removed movies and documentaries from this plot since they would heavily sway the results towards 1 season since that is how they are denoted in the data set. Ultimately, this boxplot shows that that there is no difference between the distribution of seasons a series has, and whether or not the series became a Top 10.
+```{r}
+boxplot(originaldata$social_buzz_k ~ originaldata$top10_hit,
+data=originaldata,
+main="Boxplot Comparing Social Buzz based on Top 10 Status",
+xlab="Did the Piece of Netflix Media Reach the Top 10?",
+ylab="Social Buzz for Media",
+names=c("No", "Yes"),
+col=c("blue", "red"))
+```
+While this boxplot is very positively skewed, there is a clear favor towards a higher social buzz when it comes to a piece of Netflix media making it into the Top 10. The distribution of the "Yes" data has a much larger range with extremely high outliers compared to the "No" data. The bounds, quartiles, and mean are also significantly higher, making social buzz seemingly one of the more influential numerical factors.
 
+The next EDA technique used will be a Chi-Squared test to determine which categorical variables have the most influence on whether or not a piece of Netflix media ends up in the Top 10. In this Chi-Squared test, the null hypothesis states that the variable and the Top 10 result are independent from one another. The alternate hypothesis then states that there is an association between the variable tested and the Top 10 status.
+```{r}
+#putting all categorical variables into one subset
+catvars<-c("content_type", "genre", "country_of_origin", "release_year", "release_month", "maturity_rating", "is_original", "is_franchise", "based_on_book")
+#making the results table to display findings
+results<-data.frame()
+#using the subset above to conduct the Chi-Squared test
+for(var in catvars) {
+  tab<-table(originaldata[[var]], originaldata$top10_hit)
+  test<-chisq.test(tab)
+  results<-rbind(results, data.frame(
+  variable=var,
+  chisquared=as.numeric(test$statistic),
+  df=as.numeric(test$parameter),
+  pvalue = test$p.value))}
+#ordering findings from smallest to largest p values since smaller is more statistically significant
+results<-results[order(results$pvalue), ]
+#results are output in the form of e so this field shows the significance based on a 95% confidence interval
+results$significant <- ifelse(results$pvalue < 0.05, "Yes", "No")
+print(results)
+```
+From this Chi-Squared test, we can see that of the 9 categorical variables, only 4 are statistically significant in terms of association with the result of Top 10 status. Going forward, these will be the only categorical variables tested when considering any kind of effect on whether or not a piece of Netflix media will reach the Top 10.
