@@ -363,3 +363,37 @@ confusionMatrix(
 ```
 Since the baseline probability has been adjusted, we can see that while the accuracy did decrease to 59.97%, sensitivity increased to 65.61%. The first test has successes than the second, but the estimations in the second test have a much more representative spread in the predictions. Because of this we would consider the second prediction model to be more representative of the actual data than the first prediction model. Because of this difference, I will be using balanced accuracy as my measure of ability, which for this model is 61.79%. This balanced accuracy is greater than that of the previous model, therefore, it will be used moving forward.
 FINAL GLM CONCLUSION: When using a baseline success probability of 0.25, the GLM has a balanced accuracy of 61.79%. The sensitivity of the predictions is 65.61%, indicating that 65.61% of the actual Top 10 hits were correctly identified. The AIC of the model is 5241.9, a metric which will be evaluated later when comparing the performance of each model.
+
+KNN: K-Nearest Neighbors is a classification approach that takes a sample and finds the K most similar observations in the training set, then compares whether or not they have the same binary outcome for if they become a Top 10 hit. The closeness of each observation is decided by euclidean distance, meaning that the model is searching for likeness of outcomes based on variable similarity. This may be especially useful in this case for examples like book franchises having multiple movie adaptations (eg. Harry Potter). KNN allows similar situations like this to be compared against each other rather than independently.
+```{r}
+library(class)
+set.seed(100)
+
+#creating data training set (variables must be numeric)
+KNN_training<-data.frame(
+  is_franchise=as.numeric(as.character(data_training$is_franchise)),
+  based_on_book=as.numeric(as.character(data_training$based_on_book)),
+  star_power=as.numeric(as.character(data_training$star_power)))
+
+#creating data testing set (variables must be numeric)
+KNN_test<-data.frame(
+  is_franchise=as.numeric(as.character(data_test$is_franchise)),
+  based_on_book=as.numeric(as.character(data_test$based_on_book)),
+  star_power=as.numeric(as.character(data_test$star_power)))
+
+#making the KNN model
+KNN<-knn(
+  train=KNN_training,
+  test=KNN_test,
+  cl=as.factor(data_training$top10_hit),
+  k=10)
+
+#making comparisons and crafting the confusion matrix
+actual_data<-factor(data_test$top10_hit, levels = c(0, 1))
+predicted_KNN<-factor(KNN, levels = c(0, 1))
+confusionMatrix(
+  data=predicted_KNN,
+  reference=actual_data,
+  positive="1")
+```
+The confusion matrix output from the KNN appears to be quite similar to the initial GLM predictions from the first prediction test we did. The model appears to be over-estimating the amount of non-Top 10 hits, getting a lot of true negatives but also many false negatives. It has a balanced accuracy of 53.87% and a sensitivity of 11.47%. I am not satisfied with this sensitivity, so I will adjust the model in an attempt to raise it.
