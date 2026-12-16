@@ -326,3 +326,33 @@ exp(coef(MLR))
 ```
 RELATIONSHIP INTERPRETATION: From this GLM, we can draw multiple surface level conclusions before assessing it's predictive capabilities. From the estimated coefficients, we can see that all 3 variables have a positively correlated with the response variable. This means that if a piece of Netflix media is a part of a franchise, based on a book, or has a high star power, the media becomes more likely to achieve Top 10 status. We can also see this relationship represented in the odds ratio, all of which being greater than 1, we know that they all positively effect the likelihood of success. From these two metrics, we can see that the factor with the most influence is "is_franchise" due to it having the greatest estimated coefficient and odds ratio. Following that, is "star_power" with the second highest metrics, then "based_on_book" with the lowest. While these are all still positively correlated, these metrics allow us to understand the amount of relative influence each factor has on the response variable.
 ODDS RATIO INTERPRETATION: From a positive odds ratio, we can interpret the numerical influence that each factor has on the response variable. Being a part of a franchise makes a piece of Netflix media 64.18% more likely to achieve Top 10 status while holding all other variables constant. Similarly, a piece of Netflix media being based on a book makes it 10.84% more likely to reach Top 10 status while holding all other variables constant. And finally, the likelihood of a piece of Netflix media reaching Top 10 status will increase by 31.01% with each additional unit of star power added.
+
+Prediction using GLM: The next step in assessing the ability of this model is to make predictions about whether or not a piece of Netflix media will be a Top 10 hit based on the applicable factors, the comparing the output with the test data using a confusion matrix. This information will help us understand the accuracy of the model and where it may be making mistakes in the classification process.
+```{r}
+predicted_prob<-predict(MLR, newdata=data_test, type="response")
+head(predicted_prob)
+  
+#using the model to make predictions
+predicted_top10<-ifelse(predicted_prob>=0.5, 1, 0)
+predicted_top10<-factor(predicted_top10, levels=c(0,1))
+actual_data<-factor(data_test$top10_hit, levels=c(0,1))
+
+#making a confusion matrix to compare the predictions to the actual test data
+confusion_matrix<-table(
+  actual=actual_data,
+  predicted=predicted_top10)
+confusion_matrix
+
+#checking accuracy
+correct<-sum(diag(confusion_matrix))
+total<-sum(confusion_matrix)
+
+#calculating accuracy and the 95% confidence interval
+accuracy_test<-binom.test(correct, total, conf.level = 0.95)
+accuracy_test
+
+#calculating sensitivity of the model
+sensitivity_test<-confusion_matrix[2,2] / sum(confusion_matrix[2,])
+sensitivity_test
+```
+From this output, we can see that the model was possibly over-classifying non-Top 10 hits. While this resulted in a lot of correct classifications, it also lead to a lot of false-negatives where Top 10 hits were predicted to be non-Top 10 hits. From the accuracy calculation, we can see that the model had an accuracy of 73.73%. This result is not necessarily bad, but can be improved upon. The sensitivity is 7.32%, indicating that of the ACTUAL Top 10 hits, 92.68% of them were not correctly identified, this metric is concerning. Because of this, changes and adjustments should be made to try and rectify this issue.
