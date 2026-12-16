@@ -338,24 +338,12 @@ predicted_top10<-factor(predicted_top10, levels=c(0,1))
 actual_data<-factor(data_test$top10_hit, levels=c(0,1))
 
 #making a confusion matrix to compare the predictions to the actual test data
-confusion_matrix<-table(
-  actual=actual_data,
-  predicted=predicted_top10)
-confusion_matrix
-
-#checking accuracy
-correct<-sum(diag(confusion_matrix))
-total<-sum(confusion_matrix)
-
-#calculating accuracy and the 95% confidence interval
-accuracy_test<-binom.test(correct, total, conf.level = 0.95)
-accuracy_test
-
-#calculating sensitivity of the model
-sensitivity_test<-confusion_matrix[2,2] / sum(confusion_matrix[2,])
-sensitivity_test
+confusionMatrix(
+  data=predicted_top10,
+  reference=actual_data,
+  positive="1")
 ```
-From this output, we can see that the model was possibly over-classifying non-Top 10 hits. While this resulted in a lot of correct classifications, it also lead to a lot of false-negatives where Top 10 hits were predicted to be non-Top 10 hits. From the accuracy calculation, we can see that the model had an accuracy of 73.73%. This result is not necessarily bad, but can be improved upon. The sensitivity is 7.32%, indicating that of the ACTUAL Top 10 hits, 92.68% of them were not correctly identified, this metric is concerning. Because of this, changes and adjustments should be made to try and rectify this issue.
+From this output, we can see that the model was possibly over-classifying non-Top 10 hits. While this resulted in a lot of correct classifications, it also lead to a lot of false-negatives where Top 10 hits were predicted to be non-Top 10 hits. From the accuracy calculation, we can see that the model had an accuracy of 73.73%. This result is not necessarily bad, but can be improved upon. The sensitivity is 7.33%, indicating that of the ACTUAL Top 10 hits, 92.68% of them were not correctly identified, this metric is concerning. Because of this, changes and adjustments should be made to try and rectify this issue. The primary metric that I will be taking note of is the balanced accuracy, which is 52.31% for this prediction model.
 
 One way to increase sensitivity is to adjust the baseline probability of getting a Top 10 hit. In the predictions above, I set that number to an even 0.5, making both outcomes statistically equal, however, this is not representative of the actual data. 50% is a gross overestimation of how many pieces of Netflix media may become hits. Because of this realization, I will adjust the prediction probability to a more reasonable 0.25 based on the proportions exhibited in the making of testing and training data sets.
 ```{r}
@@ -368,22 +356,10 @@ predicted_top102<-factor(predicted_top102, levels=c(0,1))
 actual_data2<-factor(data_test$top10_hit, levels=c(0,1))
 
 #making a confusion matrix to compare the predictions to the actual test data
-confusion_matrix2<-table(
-  actual=actual_data2,
-  predicted=predicted_top102)
-confusion_matrix2
-
-#checking accuracy
-correct2<-sum(diag(confusion_matrix2))
-total2<-sum(confusion_matrix2)
-
-#calculating accuracy and the 95% confidence interval
-accuracy_test2<-binom.test(correct, total, conf.level = 0.95)
-accuracy_test2
-
-#calculating sensitivity of the model
-sensitivity_test2<-confusion_matrix2[2,2] / sum(confusion_matrix2[2,])
-sensitivity_test2
+confusionMatrix(
+  data=predicted_top102,
+  reference=actual_data2,
+  positive="1")
 ```
-Since the baseline probability has been adjusted, we can see that while accuracy didn't change, sensitivity increased to 65.61%. Both tests have the same number of successes and failures, but the estimations have a much more representative spread in the next predictions. Because of this we would consider the second prediction model to be more representative of the actual data than the first prediction model.
-FINAL GLM CONCLUSION: When using a baseline success probability of 0.25, the GLM has a predictive accuracy of 73.73%, correctly identifying 884 out of 1199 trials. The sensitivity of the predictions is 65.61%, indicating that 65.61% of the actual Top 10 hits were correctly identified. The AIC of the model is 5241.9, a metric which will be evaluated later when comparing the performance of each model.
+Since the baseline probability has been adjusted, we can see that while the accuracy did decrease to 59.97%, sensitivity increased to 65.61%. The first test has successes than the second, but the estimations in the second test have a much more representative spread in the predictions. Because of this we would consider the second prediction model to be more representative of the actual data than the first prediction model. Because of this difference, I will be using balanced accuracy as my measure of ability, which for this model is 61.79%. This balanced accuracy is greater than that of the previous model, therefore, it will be used moving forward.
+FINAL GLM CONCLUSION: When using a baseline success probability of 0.25, the GLM has a balanced accuracy of 61.79%. The sensitivity of the predictions is 65.61%, indicating that 65.61% of the actual Top 10 hits were correctly identified. The AIC of the model is 5241.9, a metric which will be evaluated later when comparing the performance of each model.
