@@ -397,3 +397,42 @@ confusionMatrix(
   positive="1")
 ```
 The confusion matrix output from the KNN appears to be quite similar to the initial GLM predictions from the first prediction test we did. The model appears to be over-estimating the amount of non-Top 10 hits, getting a lot of true negatives but also many false negatives. It has a balanced accuracy of 53.87% and a sensitivity of 11.47%. I am not satisfied with this sensitivity, so I will adjust the model in an attempt to raise it.
+
+To try and increase the sensitivity of the KNN prediction model, I will be doing a similar correction as I did for the GLM. By specifying the base success probability at 0.25, I should be able to make the output more accurate to the actual spread of the binary response data.
+```{r}
+set.seed(100)
+
+#creating data training set (variables must be numeric)
+KNN_training2<-data.frame(
+  is_franchise=as.numeric(as.character(data_training$is_franchise)),
+  based_on_book=as.numeric(as.character(data_training$based_on_book)),
+  star_power=as.numeric(as.character(data_training$star_power)))
+
+#creating data testing set (variables must be numeric)
+KNN_test2<-data.frame(
+  is_franchise=as.numeric(as.character(data_test$is_franchise)),
+  based_on_book=as.numeric(as.character(data_test$based_on_book)),
+  star_power=as.numeric(as.character(data_test$star_power)))
+
+#making the KNN model
+KNN2<-knn(
+  train=KNN_training2,
+  test=KNN_test2,
+  cl=as.factor(data_training$top10_hit),
+  k=10,
+  prob=TRUE)
+
+#setting a probability for the success rate of the KNN
+KNN_prob2<-ifelse(KNN2=="1", attr(KNN2, "prob"), 1-attr(KNN2, "prob"))
+
+#making comparisons and crafting the confusion matrix
+actual_data2<-factor(data_test$top10_hit, levels=c(0,1))
+predicted_KNN2<-ifelse(KNN_prob2>=0.25,1,0)
+predicted_KNN2<-factor(predicted_KNN2, levels=c(0,1))
+confusionMatrix(
+  data=predicted_KNN2,
+  reference=actual_data2,
+  positive="1")
+```
+By making the base success probability more similar to the actual data set, we have once again been able to raise both the sensitivity and the balanced accuracy of the model. Here, the predictions are much more spread out between the two binary outcomes, leading to a more balanced model. This model states that it has a sensitivity of 63.69% and a balanced accuracy of 59.98%, making the revised version the better KNN model. Because I have observed this outcome twice in a row, I will make sure that this adjustment is made in the intial version of every model from here forward.
+FINAL KNN CONCLUSION: When using a baseline success probability of 0.25, the KNN has a balanced accuracy of 59.98%. The sensitivity of the predictions is 63.69%, meaning that 63.69% of the actual Top 10 hits were correctly identified.
