@@ -291,7 +291,12 @@ Before any modelling can be done, a research question and training data set must
 To start my modelling process, I will be establishing training and testing data sets using a 80/20 split. This is done to avoid over fitting when creating models based on the training data. This then allows the unused testing data to be compared against the findings of the trained model.
 ```{r}
 library(caret)
-  
+
+#setting categorical variables as factors to streamline models
+originaldata$top10_hit<-as.factor(originaldata$top10_hit)
+originaldata$is_franchise<-as.factor(originaldata$is_franchise)
+originaldata$based_on_book<-as.factor(originaldata$based_on_book)
+
 #creating the training set
 set.seed(100)
 training_set<-createDataPartition(originaldata$top10_hit, p=0.8, list=FALSE)
@@ -300,14 +305,24 @@ data_test<-originaldata[-training_set, ]
 cat("Rows of training data: ", nrow(data_training), "\n")
 cat("Rows of test data: ", nrow(data_test), "\n")
 
-#setting each variable as a factor to streamline any testing
-data_training$is_franise<-as.factor(data_training$is_franchise)
-data_training$based_on_book<-as.factor(data_training$based_on_book)
-data_training$star_power<-as.factor(data_training$star_power)
-
 #tables showing the proportions of Top 10 hits and Non-Top 10 hits in each data set
 prop.table(table(originaldata$top10_hit))
 prop.table(table(data_training$top10_hit))
 prop.table(table(data_test$top10_hit))
 ```
 
+GLM: The first model I will be conducting is a Generalized Linear Model. These models are some of the most simple, making it a great starting point when addressing the relationships between the relevant factors and the response variable (top 10 classification). A primary reason why GLMs are so useful is because they allow us to test each factor's influence on the response separately by holding the other variables constant, making the findings uniform and easy to understand. In this specific case, I will be using a Multiple Logistic Regression because the goal of the model is to make a binary prediction (Top 10 or not Top 10).
+```{r}
+#making the Generalized Linear Model using all variables
+MLR<-glm(top10_hit ~ is_franchise + based_on_book + star_power,
+data=data_training,
+family=binomial)
+
+#finding results from the GLM
+summary(MLR)
+
+#calculating the odds ratio
+exp(coef(MLR))
+```
+RELATIONSHIP INTERPRETATION: From this GLM, we can draw multiple surface level conclusions before assessing it's predictive capabilities. From the estimated coefficients, we can see that all 3 variables have a positively correlated with the response variable. This means that if a piece of Netflix media is a part of a franchise, based on a book, or has a high star power, the media becomes more likely to achieve Top 10 status. We can also see this relationship represented in the odds ratio, all of which being greater than 1, we know that they all positively effect the likelihood of success. From these two metrics, we can see that the factor with the most influence is "is_franchise" due to it having the greatest estimated coefficient and odds ratio. Following that, is "star_power" with the second highest metrics, then "based_on_book" with the lowest. While these are all still positively correlated, these metrics allow us to understand the amount of relative influence each factor has on the response variable.
+ODDS RATIO INTERPRETATION: From a positive odds ratio, we can interpret the numerical influence that each factor has on the response variable. Being a part of a franchise makes a piece of Netflix media 64.18% more likely to achieve Top 10 status while holding all other variables constant. Similarly, a piece of Netflix media being based on a book makes it 10.84% more likely to reach Top 10 status while holding all other variables constant. And finally, the likelihood of a piece of Netflix media reaching Top 10 status will increase by 31.01% with each additional unit of star power added.
