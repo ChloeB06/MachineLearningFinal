@@ -479,3 +479,102 @@ confusionMatrix(
   positive="1")
 ```
 From this confusion matrix output, we can see that the random forest is quite lack-luster when compared to the other two models. Even at p=0.25, the sensitivity is very low at 17.83%, meaning that only 17.83% of the Top 10 media were identified successfully. The model heavily leans towards over-estimating non-Top 10 hits, regardless of the success probability correction. The balanced accuracy isn't bad overall at 55.08%, but the high specificity (92.32%) is dragged down significantly by the low sensitivity. Although the sensitivity is low, the model will remain in contention on the basis of balanced accuracy being the primary comparison factor thus far.
+
+DEEP LEARNING: For my deep learning model, I have selected a fully connected neural network, this is because my data is in table form with not many variables. Because of this, I was able to select a more simple model that is easier to visualize and understand. I am choosing to start with 10 neurons in the first layer to give the model more flexibility when discovering the relationships between the variables and the response. In the second layer, I'll reduce the amount of neurons from 10 to 5, doing this will make the transition more concise to the final output (estimated probability of the Netflix media being a Top 10 hit).
+```{r}
+library(reticulate)
+library(tensorflow)
+library(keras3)
+library(caret)
+
+#python debugging and installation
+install_python(version="3.11")
+virtualenv_create(
+  envname="netflix-dl",
+  python="3.11")
+virtualenv_install(
+  envname="netflix-dl",
+  packages=c("tensorflow", "keras"))
+use_virtualenv("netflix-dl", required=TRUE)
+py_config()
+py_module_available("tensorflow")
+py_module_available("keras")
+
+set.seed(100)
+
+#creating data training set (variables must be numeric)
+DL_training<-data.frame(
+  is_franchise=as.numeric(as.character(data_training$is_franchise)),
+  based_on_book=as.numeric(as.character(data_training$based_on_book)),
+  star_power=as.numeric(as.character(data_training$star_power)))
+
+#creating data testing set (variables must be numeric)
+DL_test<-data.frame(
+  is_franchise=as.numeric(as.character(data_test$is_franchise)),
+  based_on_book=as.numeric(as.character(data_test$based_on_book)),
+  star_power=as.numeric(as.character(data_test$star_power)))
+
+#making input (x) and response (y) matrices
+x_train<-model.matrix(~.-1, data=DL_training)
+x_test<-model.matrix(~.-1, data=DL_test)
+y_train<-as.numeric(as.character(data_training$top10_hit))
+y_test<-as.numeric(as.character(data_test$top10_hit))
+
+#checking dimensions of the x and y matrices match
+dim(x_train)
+dim(x_test)
+length(y_train)
+length(y_test)
+
+#scaling the input data around the training data to minimize the impact of star power having much larger numbers
+x_train<-scale(x_train)
+x_test<-scale(x_test, center=attr(x_train, "scaled:center"), scale=attr(x_train, "scaled:scale"))
+
+#constructing the deep learning model, only using 2 layers because the data set is relatively small in terms of explanatory variables. Keeping the amount of neurons low also adds to the simplicity of the model
+DL<-keras_model_sequential() |>
+  #first layer contains 10 ReLU neurons connecting all variables
+  layer_dense(
+    units=10,
+    activation="relu",
+    input_shape=c(ncol(x_train))) |>
+  #second layer contains 5 ReLU neurons connecting the prior findings from layer 1
+  layer_dense(
+    units=5,
+    activation="relu") |>
+  #output layer contains 1 sigmoid neuron that provides an estimated probability of success (binary so sigma)
+  layer_dense(
+    units=1,
+    activation="sigmoid")
+
+summary(DL)
+
+#compiling the model
+DL |> compile(
+  loss="binary_crossentropy",
+  optimizer=optimizer_rmsprop(),
+  metrics=c("accuracy"))
+
+#training the history based on the training data sets
+history<-DL |> fit(
+  x_train,
+  y_train,
+  epochs=50,
+  batch_size=32,
+  validation_split=0.2)
+
+#plotting training history
+plot(history, smooth=FALSE)
+
+#setting a probability so it can be adjusted to 0.25 and make relevant predictions
+DL_prob<-as.vector(predict(DL, x_test))
+actual_DL<-factor(y_test, levels=c(0,1))
+predicted_DL<-ifelse(DL_prob>=0.25,1,0)
+predicted_DL<-factor(predicted_DL, levels=c(0,1))
+
+#confusion matrix to assess model performance
+confusionMatrix(
+  data=predicted_DL,
+  reference=actual_DL,
+  positive="1")
+```
+
