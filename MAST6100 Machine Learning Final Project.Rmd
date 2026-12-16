@@ -434,5 +434,48 @@ confusionMatrix(
   reference=actual_data2,
   positive="1")
 ```
-By making the base success probability more similar to the actual data set, we have once again been able to raise both the sensitivity and the balanced accuracy of the model. Here, the predictions are much more spread out between the two binary outcomes, leading to a more balanced model. This model states that it has a sensitivity of 63.69% and a balanced accuracy of 59.98%, making the revised version the better KNN model. Because I have observed this outcome twice in a row, I will make sure that this adjustment is made in the intial version of every model from here forward.
+By making the base success probability more similar to the actual data set, we have once again been able to raise both the sensitivity and the balanced accuracy of the model. Here, the predictions are much more spread out between the two binary outcomes, leading to a more balanced model. This model states that it has a sensitivity of 63.69% and a balanced accuracy of 59.98%, making the revised version the better KNN model. Because I have observed this outcome twice in a row, I will make sure that this adjustment is made in the initial version of every model from here forward.
 FINAL KNN CONCLUSION: When using a baseline success probability of 0.25, the KNN has a balanced accuracy of 59.98%. The sensitivity of the predictions is 63.69%, meaning that 63.69% of the actual Top 10 hits were correctly identified.
+
+RANDOM FOREST: The next model I am building is a Random Forest which is a large model made up of many decision trees. For this data specifically, model will take a random sample of the training data and making decision trees, from there it will use a voting system to decide whether an observation is a Top 10 hit or not. As stated prior, I have set the base probability of success to 0.25 as we have proved it is more representative of the results in this data set. To keep consistency between models, the following random forest will be the only one, making all models on a p=0.25 basis.
+```{r}
+library(randomForest)
+
+set.seed(100)
+
+#creating data training set (factors and numeric)
+RF_training<-data.frame(
+  top10_hit=factor(data_training$top10_hit, levels=c(0,1)),
+  is_franchise=as.factor(data_training$is_franchise),
+  based_on_book=as.factor(data_training$based_on_book),
+  star_power=as.numeric(as.character(data_training$star_power)))
+
+#creating data testing set (factors and numeric)
+RF_test<-data.frame(
+  is_franchise=as.factor(data_test$is_franchise),
+  based_on_book=as.factor(data_test$based_on_book),
+  star_power=as.numeric(as.character(data_test$star_power)))
+
+#creating the random forest
+RF<-randomForest(top10_hit ~ is_franchise + based_on_book + star_power,
+  data=RF_training,
+  ntree=500,
+  mtry=2,
+  importance=TRUE)
+
+#setting up the success probability for the random forest
+RF_prob<-predict(
+  RF,
+  newdata=RF_test,
+  type="prob")[, "1"]
+
+#making comparisons and crafting the confusion matrix
+actual_RF<-factor(data_test$top10_hit, levels=c(0,1))
+predicted_RF<-ifelse(RF_prob>=0.25,1,0)
+predicted_RF<-factor(predicted_RF, levels=c(0,1))
+confusionMatrix(
+  data=predicted_RF,
+  reference=actual_RF,
+  positive="1")
+```
+From this confusion matrix output, we can see that the random forest is quite lack-luster when compared to the other two models. Even at p=0.25, the sensitivity is very low at 17.83%, meaning that only 17.83% of the Top 10 media were identified successfully. The model heavily leans towards over-estimating non-Top 10 hits, regardless of the success probability correction. The balanced accuracy isn't bad overall at 55.08%, but the high specificity (92.32%) is dragged down significantly by the low sensitivity. Although the sensitivity is low, the model will remain in contention on the basis of balanced accuracy being the primary comparison factor thus far.
