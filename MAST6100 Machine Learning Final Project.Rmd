@@ -285,3 +285,29 @@ summary(marketingglm)
 Production Budget GLM: This test produced a positive coefficient (0.004977) which indicates that there us a positive relationship between an increase in production budget and a piece of Netflix media being a top 10 hit. These findings are also statistically significant since the p value 0.00485 < 5%.
 Marketing Budget GLM: This test also produced a positive coefficient (0.025608), indicating a relatively strong positive relationship between an increase in marketing budget and that piece of Netflix media being a top 10 hit. These findings are once again statistically significant as the p value 0.000532 < 5%.
 When comparing the tests, we can see that, while both factors have a positive relationship with top 10 status, marketing budget has a much higher coefficient than production budget, meaning that it has more impact on the top 10 status of a piece of Netflix media.
+
+NUMERICAL ANALYSIS AND MODELLING:
+Before any modelling can be done, a research question and training data set must be established. Based primarily on the significance levels found from the prior Chi-Squared test, I will be evaluating "To what extent does having a built-in fan base effect the predictability of Top 10 status for Netflix media?". I've chosen this research question because it revolves around 3 statistically significant factors in this data set ("is_franchise", "based_on_book", and "star_power"). All of these factors are also pre-release data, this allows me to narrow the scope of my research to a more predictive basis, making my findings more applicable to real world production scenarios. Factors like "social_buzz_k" and "num_seasons" have been excluded from this testing, primarily because both factors can be effected post-release (eg. initial screenings call media attention, or a popular first season renews the show for another). My overall goal from this research is to understand whether having a pre-determined audience increases the likelihood of a piece of Netflix media being classified as a Top 10 hit.
+To start my modelling process, I will be establishing training and testing data sets using a 80/20 split. This is done to avoid over fitting when creating models based on the training data. This then allows the unused testing data to be compared against the findings of the trained model.
+```{r}
+library(caret)
+  
+#creating the training set
+set.seed(100)
+training_set<-createDataPartition(originaldata$top10_hit, p=0.8, list=FALSE)
+data_training<-originaldata[training_set, ]
+data_test<-originaldata[-training_set, ]
+cat("Rows of training data: ", nrow(data_training), "\n")
+cat("Rows of test data: ", nrow(data_test), "\n")
+
+#setting each variable as a factor to streamline any testing
+data_training$is_franise<-as.factor(data_training$is_franchise)
+data_training$based_on_book<-as.factor(data_training$based_on_book)
+data_training$star_power<-as.factor(data_training$star_power)
+
+#tables showing the proportions of Top 10 hits and Non-Top 10 hits in each data set
+prop.table(table(originaldata$top10_hit))
+prop.table(table(data_training$top10_hit))
+prop.table(table(data_test$top10_hit))
+```
+
