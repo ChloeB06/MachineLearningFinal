@@ -588,3 +588,16 @@ KNN: Balanced Accuracy = 59.98%, Sensitivity = 63.69%, Specificity = 56.27%
 RF: Balanced Accuracy = 55.08%, Sensitivity = 17.83%, Specificity = 92.32%
 DL: Balanced Accuracy = 61.15%, Sensitivity = 69.43%, Specificity = 52.88%
 Based on the above information, I can confidently say that Random Forest is out of contention for the primary model selection, although it had the highest specificity by far, it had a very low sensitivity and therefore, the lowest balanced accuracy. Next out of the running would be K-Nearest Neighbors, while it remains relatively consistent when comparing specificity with the other models, it has a lower sensitivity and thus a lower balanced accuracy when compared to the other 2 models. This then leaves the Generalized Linear Model and the Deep Learning Model. These 2 models are very similar, with each having their own strengths, Deep Learning has a higher sensitivity, whereas GLM has a higher specificity. Ultimately the decision comes down to the highest balanced accuracy as it is able to measure the overall correctness of the model predictions, making GLM best model of the 4. With GLM beating out Deep Learning by only 0.64%, the 2 models perform very similarly which their own relative strengths.
+
+REMINDER OF GLM OUTCOMES
+```{r}
+#summary of the GLM
+summary(MLR)
+#odds ratios
+exp(coef(MLR))
+```
+
+"To what extent does having a built-in fan base effect the predictability of Top 10 status for Netflix media?"
+FINAL CONCLUSION:
+Due to the positive estimated coefficients and the odds ratios being greater than 1, this suggests a positive relationship between "built-in fan base" variables and Top 10 hit status for Netflix media. When looking more in detail, it can be seen that the variable "based_on_book" is not statistically significant in it's relationship to Top 10 status, meaning that the "built-in fan base" relationship is driven by "is_franchise" and "star_power". This outcome is not shocking when considering the real world implications of these aspects, media adaptations of books are not always positively received, whereas fans of franchises often eagerly await sequels or new seasons; this makes them more likely to be watched as soon as they are released, pushing them into the Top 10. Similarly, if a piece of media has a high amount of star power, this means that there could be multiple famous actors all with their own fan bases watching the piece of media on it's release. 
+In conclusion, even though a piece of Netflix media being based on a book does not have a statistically significant relationship with Top 10 status, when considering all applicable variables, having a built-in fan base for a piece of Netflix media does positively effect it's ability to reach the Top 10. Because of this linear relationship, the Top 10 status is in fact more predicable when presented with "built-in fan base" variables such as franchise status and star power.
